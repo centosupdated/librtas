@@ -1,7 +1,7 @@
 Summary: Libraries to provide access to RTAS calls and RTAS events
 Name:    librtas
-Version: 1.3.8
-Release: 6%{?dist}
+Version: 1.3.13
+Release: 1%{?dist}
 URL:     http://librtas.ozlabs.org
 License: CPL
 Group:   System Environment/Libraries
@@ -11,7 +11,9 @@ Source: http://downloads.sourceforge.net/project/%{name}/%{name}-%{version}.tar.
 Patch0: %{name}-1.3.4-libdir.patch
 Patch1: %{name}-1.3.6-ln.patch
 
-ExclusiveArch: ppc ppc64
+
+Obsoletes: librtas(ppc)
+ExclusiveArch: ppc64 ppc64le
 
 %description
 The librtas shared library provides userspace with an interface
@@ -78,6 +80,20 @@ mkdir -p %{buildroot}/%{_libdir}
 %{_libdir}/libofdt.so
 
 %changelog
+* Mon Nov 10 2014 Jakub Čajka <jcajka@redhat.com> 1.3.13-1
+- Resolves: #1161551 - librtas package update for RHEL7.1 Beta
+
+* Thu Aug 21 2014 Jakub Čajka <jcajka@redhat.com> 1.3.12-1
+- Related: #1088538 - [7.1 FEAT] librtas package update - ppc64
+
+* Mon Aug 18 2014 Jakub Čajka <jcajka@redhat.com> 1.3.11-2
+- Related: #1098215 - [7.1 FEAT] librtas - drop 32bit package - ppc64
+
+* Tue Aug 12 2014 Jakub Čajka <jcajka@redhat.com> 1.3.11-1
+- Resolves: #1124003 - librtas needs ppc64le added to ExclusiveArch
+- Resolves: #1084063 - add support to recognize qemu pci hotplug events
+- Resolves: #1088538 - [7.1 FEAT] librtas package update - ppc64
+
 * Wed Mar 19 2014 Karsten Hopp <karsten@redhat.com> 1.3.8-6
 - delete all *.so.* files after unpacking the tarball to make sure they get rebuilt
 - Resolves: rhbz 1024888
