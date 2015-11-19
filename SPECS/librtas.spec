@@ -1,7 +1,7 @@
 Summary: Libraries to provide access to RTAS calls and RTAS events
 Name:    librtas
 Version: 1.3.13
-Release: 1%{?dist}
+Release: 2%{?dist}
 URL:     http://librtas.ozlabs.org
 License: CPL
 Group:   System Environment/Libraries
@@ -10,6 +10,8 @@ Source: http://downloads.sourceforge.net/project/%{name}/%{name}-%{version}.tar.
 #Fedora specific patch
 Patch0: %{name}-1.3.4-libdir.patch
 Patch1: %{name}-1.3.6-ln.patch
+# Resolves #1184466
+Patch2: %{name}-papr.patch
 
 
 Obsoletes: librtas(ppc)
@@ -38,6 +40,7 @@ developing programs using librtas.
 %setup
 %patch0 -p1 -b .libdir
 %patch1 -p1 -b .ln
+%patch2 -p1 -b .papr
 find . -name "*.so.*" -print -delete
 
 
@@ -80,6 +83,9 @@ mkdir -p %{buildroot}/%{_libdir}
 %{_libdir}/libofdt.so
 
 %changelog
+* Mon Jun 08 2015 Jakub Čajka <jcajka@redhat.com> 1.3.13-2
+- Resolves: #1184466 - errinct failed with error " errinjct: RTAS: ioa-bus-error: Argument error (-3)"
+
 * Mon Nov 10 2014 Jakub Čajka <jcajka@redhat.com> 1.3.13-1
 - Resolves: #1161551 - librtas package update for RHEL7.1 Beta
 
