@@ -1,18 +1,16 @@
 Summary: Libraries to provide access to RTAS calls and RTAS events
 Name:    librtas
-Version: 1.3.13
+Version: 1.4.1
 Release: 2%{?dist}
 URL:     http://librtas.ozlabs.org
-License: CPL
+License: LGPL
 Group:   System Environment/Libraries
 
-Source: http://downloads.sourceforge.net/project/%{name}/%{name}-%{version}.tar.gz
+Source: https://github.com/nfont/librtas/archive/%{name}-%{version}.tar.gz
 #Fedora specific patch
 Patch0: %{name}-1.3.4-libdir.patch
 Patch1: %{name}-1.3.6-ln.patch
-# Resolves #1184466
-Patch2: %{name}-papr.patch
-
+Patch2: %{name}-1.4.1-eeh_tool.patch
 
 Obsoletes: librtas(ppc)
 ExclusiveArch: ppc64 ppc64le
@@ -37,10 +35,10 @@ The librtas-devel packages contains the header files necessary for
 developing programs using librtas.
 
 %prep
-%setup
+%setup -q
 %patch0 -p1 -b .libdir
 %patch1 -p1 -b .ln
-%patch2 -p1 -b .papr
+%patch2 -p1 -b .ln
 find . -name "*.so.*" -print -delete
 
 
@@ -64,25 +62,30 @@ mkdir -p %{buildroot}/%{_libdir}
 %{__rm} -rf %{buildroot}
 
 %files
-%defattr(-,root,root,-)
-%doc COPYRIGHT README Changelog
+%doc COPYING.LESSER README Changelog
 %{_libdir}/librtas.so.%{version}
+%{_libdir}/librtas.so.1
 %{_libdir}/librtasevent.so.%{version}
-%{_libdir}/libofdt.so.%{version}
+%{_libdir}/librtasevent.so.1
 
 %files devel
-%defattr(-,root,root,-)
 %{_libdir}/librtas.so
 %{_libdir}/librtasevent.so
 %{_includedir}/librtas.h
 %{_includedir}/librtasevent.h
 %{_includedir}/librtasevent_v4.h
 %{_includedir}/librtasevent_v6.h
-%{_includedir}/common.h
-%{_includedir}/libofdt.h
-%{_libdir}/libofdt.so
 
 %changelog
+* Mon Jun 27 2016 Sinny Kumari <skumari@redhat.com> 1.4.1-2
+- Resolves: #1349878 - EEH_Tool fails to inject error with librtas-1.4.1-1.ppc64le file
+
+* Thu Apr 28 2016 Sinny Kumari <skumari@redhat.com> 1.4.1-1
+- Resolves: #1182039 - librtas package update
+- Resolves: #1302727 - License change from CPL to LGPL
+- Resolves: #1300542 - If mmap() of /dev/mem fails, librtas does not release /run/lock/LCK.
+- Removed patch librtas-papr.patch, changes included in upstream release 1.3.14
+
 * Mon Jun 08 2015 Jakub Čajka <jcajka@redhat.com> 1.3.13-2
 - Resolves: #1184466 - errinct failed with error " errinjct: RTAS: ioa-bus-error: Argument error (-3)"
 
