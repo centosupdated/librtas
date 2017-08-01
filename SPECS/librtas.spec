@@ -1,16 +1,17 @@
 Summary: Libraries to provide access to RTAS calls and RTAS events
 Name:    librtas
-Version: 1.4.1
-Release: 2%{?dist}
+Version: 2.0.1
+Release: 1%{?dist}
 URL:     http://librtas.ozlabs.org
 License: LGPL
 Group:   System Environment/Libraries
 
-Source: https://github.com/nfont/librtas/archive/%{name}-%{version}.tar.gz
-#Fedora specific patch
-Patch0: %{name}-1.3.4-libdir.patch
-Patch1: %{name}-1.3.6-ln.patch
-Patch2: %{name}-1.4.1-eeh_tool.patch
+Source: https://github.com/nfont/librtas/archive/v%{version}.tar.gz
+
+BuildRequires: autoconf
+BuildRequires: libtool
+
+Patch0: librtas-2.0.1-libversion.patch
 
 Obsoletes: librtas(ppc)
 ExclusiveArch: ppc64 ppc64le
@@ -35,48 +36,46 @@ The librtas-devel packages contains the header files necessary for
 developing programs using librtas.
 
 %prep
-%setup -q
-%patch0 -p1 -b .libdir
-%patch1 -p1 -b .ln
-%patch2 -p1 -b .ln
-find . -name "*.so.*" -print -delete
-
+%setup -q -n %{name}-%{version}
+%patch0 -p1 -b .ln
 
 %build
+./autogen.sh
 # disable "-Werror=format-security" checking gcc option until we fix
 # these errors in our code.
+%configure --disable-silent-rules --disable-static
 CFLAGS="%{optflags} -fPIC -DPIC -I."
 CFLAGS=`echo $CFLAGS | sed 's/-Werror=format-security//'`
-%{__make} CFLAGS="$CFLAGS" %{?_smp_mflags}
+%make_build CFLAGS="$CFLAGS"
 
 %install
-mkdir -p %{buildroot}/%{_libdir}
-%{__make} install DESTDIR=%{buildroot} LIB_DIR=%{_libdir} INSTALL="install -p"
-%{__rm} -rf %{buildroot}%{_datadir}/doc
+%make_install
+find %{buildroot} -name '*.la' -exec rm -f {} ';'
+rm -f  %{buildroot}/%{_docdir}/librtas/*
+
 
 %post -p /sbin/ldconfig
 
 %postun -p /sbin/ldconfig
 
-%clean
-%{__rm} -rf %{buildroot}
-
 %files
 %doc COPYING.LESSER README Changelog
-%{_libdir}/librtas.so.%{version}
-%{_libdir}/librtas.so.1
-%{_libdir}/librtasevent.so.%{version}
-%{_libdir}/librtasevent.so.1
+%{_libdir}/librtas.so.*
+%{_libdir}/librtasevent.so.*
 
 %files devel
 %{_libdir}/librtas.so
 %{_libdir}/librtasevent.so
+%{_libdir}/pkgconfig/librtas.pc
 %{_includedir}/librtas.h
 %{_includedir}/librtasevent.h
 %{_includedir}/librtasevent_v4.h
 %{_includedir}/librtasevent_v6.h
 
 %changelog
+* Fri Mar 17 2017 Sinny Kumari <skumari@redhat.com> 2.0.1-1
+- Resolves: #1380656 Rebase to 2.0.1
+
 * Mon Jun 27 2016 Sinny Kumari <skumari@redhat.com> 1.4.1-2
 - Resolves: #1349878 - EEH_Tool fails to inject error with librtas-1.4.1-1.ppc64le file
 
