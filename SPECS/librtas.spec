@@ -1,7 +1,7 @@
 Summary: Libraries to provide access to RTAS calls and RTAS events
 Name:    librtas
 Version: 2.0.1
-Release: 1%{?dist}
+Release: 2%{?dist}
 URL:     http://librtas.ozlabs.org
 License: LGPL
 Group:   System Environment/Libraries
@@ -12,6 +12,7 @@ BuildRequires: autoconf
 BuildRequires: libtool
 
 Patch0: librtas-2.0.1-libversion.patch
+Patch1: librtas-2.0.1-rtas-call.patch
 
 Obsoletes: librtas(ppc)
 ExclusiveArch: ppc64 ppc64le
@@ -38,6 +39,7 @@ developing programs using librtas.
 %prep
 %setup -q -n %{name}-%{version}
 %patch0 -p1 -b .ln
+%patch1 -p1 -b .rtas
 
 %build
 ./autogen.sh
@@ -73,6 +75,9 @@ rm -f  %{buildroot}/%{_docdir}/librtas/*
 %{_includedir}/librtasevent_v6.h
 
 %changelog
+* Wed Sep 13 2017 Sinny Kumari <skumari@redhat.com> 2.0.1-2
+- Resolves: #1457407 - Apply feature from librtas-2.0.1-rtas-call.patch
+
 * Fri Mar 17 2017 Sinny Kumari <skumari@redhat.com> 2.0.1-1
 - Resolves: #1380656 Rebase to 2.0.1
 
